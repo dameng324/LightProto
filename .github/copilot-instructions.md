@@ -85,7 +85,7 @@ dotnet test
 
 - `tests/LightProto.Tests/` – primary behavior and regression tests
 - `tests/LightProto.AssemblyLevelTests/` – assembly-level attribute tests
-- `tests/TestAot/` – AOT validation (net9.0)
+- `tests/TestAot/` – AOT validation (net10.0)
 - `tests/Benchmark/` – performance benchmarks
 
 ## Testing Workflow
