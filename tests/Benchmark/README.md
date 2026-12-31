@@ -1,19 +1,19 @@
 # LightProto version comparison
 
 Run the same Serialize and Deserialize methods against the published LightProto
-**1.4.0** package and the current **ProjectReference**:
+**1.4.1** package and the current **ProjectReference**:
 
 ```sh
 dotnet run -c Release -f net10.0 --project tests/Benchmark -- --filter '*VersionComparison*' --exporters github --artifacts ./BenchmarkVersionResults
 ```
 
 `WithArgumentJob` uses `Job.WithArguments([new MsBuildArgument(...)])` to switch
-`LightProtoBenchmarkVersion` between `1.4.0` and `ProjectReference`. The package
+`LightProtoBenchmarkVersion` between `1.4.1` and `ProjectReference`. The package
 job uses the analyzer shipped in that package; the project job uses the current
 runtime and generator projects. Setup checks the loaded assembly version.
 
 Both jobs use .NET 10, three warmup iterations and ten measurement iterations.
-LightProto 1.4.0 is the baseline, so a Ratio below 1 means the current version is
+LightProto 1.4.1 is the baseline, so a Ratio below 1 means the current version is
 faster. MemoryDiagnoser also reports allocations for each version.
 
 The Database case uses the existing nested-message `test.bin` fixture. PackedLists
@@ -27,6 +27,3 @@ methods. The existing Linux CI benchmark step includes this benchmark and publis
 the GitHub Markdown report with the other benchmark results.
 The benchmark runner exits with an error if validation or any job fails, so CI
 cannot silently publish an empty or failed version comparison.
-
-This comparison measures the total change since 1.4.0, including the optimizations
-already merged into main, as well as the collection changes in this PR.

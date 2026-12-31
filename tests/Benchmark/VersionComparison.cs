@@ -31,8 +31,8 @@ public class VersionComparison
         var reference = Environment.GetEnvironmentVariable("LIGHTPROTO_BENCHMARK_REFERENCE");
         var assembly = typeof(Serializer).Assembly;
         var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
-        var isVersion140 = version.Split('+')[0] == "1.4.0";
-        if ((reference == "1.4.0") != isVersion140)
+        var isBaselineVersion = version.Split('+')[0] == WithArgumentJob.BaselineVersion;
+        if ((reference == WithArgumentJob.BaselineVersion) != isBaselineVersion)
         {
             throw new InvalidOperationException($"Expected {reference}, but loaded LightProto {version} from {assembly.Location}.");
         }
