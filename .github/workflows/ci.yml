@@ -40,6 +40,7 @@ jobs:
           cat ./BenchmarkResults/results/*.md >> $GITHUB_STEP_SUMMARY
         
       - name: Post benchmark result as PR comment
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
         uses: marocchino/sticky-pull-request-comment@v3
         with:
          path: ./BenchmarkResults/results/*.md
