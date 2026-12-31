@@ -49,7 +49,7 @@ class ProtoContract
         var typeDeclaration = (targetType.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() as TypeDeclarationSyntax)!;
 
         var proxyFor = GetProxyFor(targetType.GetAttributes());
-        var members = GetProtoMembers(compilation, targetType, typeDeclaration, implicitFields, implicitFirstTag, skipConstructor, spc);
+        var members = GetProtoMembers(compilation, targetType, implicitFields, implicitFirstTag, skipConstructor, spc);
         var protoIncludeAttributes = targetType
             .GetAttributes()
             .Where(attr => attr.AttributeClass?.ToDisplayString() == "LightProto.ProtoIncludeAttribute")
@@ -186,10 +186,16 @@ class ProtoContract
         return null;
     }
 
+    // A partial type can declare its members in several files, so the semantic model has to come
+    // from the syntax tree that contains the initializer, not from the first declaration of the type.
+    private static string EmitInitializer(Compilation compilation, ExpressionSyntax initializer)
+    {
+        return new ExpressionEmitter(compilation.GetSemanticModel(initializer.SyntaxTree)).Emit(initializer);
+    }
+
     private static List<ProtoMember> GetProtoMembers(
         Compilation compilation,
         INamedTypeSymbol targetType,
-        TypeDeclarationSyntax typeDeclaration,
         ImplicitFields implicitFields,
         uint firstImplicitTag,
         bool skipConstructor,
@@ -197,8 +203,6 @@ class ProtoContract
     )
     {
         var members = new List<ProtoMember>();
-        var semanticModel = compilation.GetSemanticModel(typeDeclaration.SyntaxTree);
-        var emitter = new ExpressionEmitter(semanticModel);
         foreach (var member in targetType.GetMembers())
         {
             if (member.IsStatic)
@@ -296,7 +300,7 @@ class ProtoContract
                     .FirstOrDefault();
                 memberDeclarationSyntax = propertyDeclarationSyntax;
                 var initializerSyntax = propertyDeclarationSyntax?.Initializer?.Value;
-                initializer = initializerSyntax is null ? null : emitter.Emit(initializerSyntax);
+                initializer = initializerSyntax is null ? null : EmitInitializer(compilation, initializerSyntax);
                 nullableAnnotation = property.NullableAnnotation;
                 memberType = property.Type;
                 isReadOnly = property.IsReadOnly;
@@ -320,7 +324,7 @@ class ProtoContract
 
                 memberDeclarationSyntax = fieldDeclarationSyntax;
                 var initializerSyntax = fieldDeclarationSyntax?.Declaration.Variables.FirstOrDefault()?.Initializer?.Value;
-                initializer = initializerSyntax is null ? null : emitter.Emit(initializerSyntax);
+                initializer = initializerSyntax is null ? null : EmitInitializer(compilation, initializerSyntax);
                 nullableAnnotation = field.NullableAnnotation;
                 memberType = field.Type;
                 isReadOnly = field.IsReadOnly;
