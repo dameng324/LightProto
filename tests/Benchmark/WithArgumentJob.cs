@@ -6,14 +6,16 @@ namespace Benchmark;
 
 public class WithArgumentJob : ManualConfig
 {
+    internal const string BaselineVersion = "1.4.1";
+
     public WithArgumentJob()
     {
         var job = Job.Default.WithRuntime(CoreRuntime.Core10_0).WithWarmupCount(3).WithIterationCount(10);
 
         AddJob(
-            job.WithId("LightProto-1.4.0")
-                .WithArguments([new MsBuildArgument("/p:LightProtoBenchmarkVersion=1.4.0")])
-                .WithEnvironmentVariable("LIGHTPROTO_BENCHMARK_REFERENCE", "1.4.0")
+            job.WithId($"LightProto-{BaselineVersion}")
+                .WithArguments([new MsBuildArgument($"/p:LightProtoBenchmarkVersion={BaselineVersion}")])
+                .WithEnvironmentVariable("LIGHTPROTO_BENCHMARK_REFERENCE", BaselineVersion)
                 .AsBaseline()
         );
         AddJob(
